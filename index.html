@@ -390,17 +390,20 @@
       }
     }
 
-    async function adminDeleteCar(id, btn) {
-      btn.disabled = true;
-      btn.textContent = "...";
-      try {
-        const data = await apiCall({ action: "delete", pass: adminPass, id });
-        if (data.ok) await loadCars();
-        else alert(data.error || "Ошибка удаления");
-      } catch (e) {
-        alert("Ошибка соединения.");
-      }
+       function sendOrder(text, btn) {
+      const fullText = text + getClientInfo();
+      const token = "9038088933:AAFJ-THb-Nf2YQz-VojBfUkigt0hilUgpbc";
+      const chatId = "-1005931449228";
+      const s = document.createElement("script");
+      s.src = `https://telegram.org{token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(fullText)}&callback=void`;
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 3000);
+
+      document.getElementById("modal-summary").textContent = text;
+      document.getElementById("success-modal").classList.add("open");
+      return Promise.resolve();
     }
+
 
     function switchTab(tabId, el) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
