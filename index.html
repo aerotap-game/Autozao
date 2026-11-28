@@ -256,12 +256,30 @@
       return "";
     }
 
-    async function sendToTelegram(text, btn) {
+        async function sendToTelegram(text, btn) {
       const oldText = btn ? btn.textContent : "";
       if (btn) {
         btn.disabled = true;
         btn.textContent = "Отправка...";
       }
+
+      const fullText = text + getClientInfo();
+      const url = `https://telegram.org{BOT_TOKEN}/sendMessage?chat_id=${encodeURIComponent(CHAT_ID)}&text=${encodeURIComponent(fullText)}`;
+
+      try {
+        await fetch(url, { mode: "no-cors" });
+        document.getElementById("modal-summary").textContent = text;
+        document.getElementById("success-modal").classList.add("open");
+      } catch (err) {
+        alert("Ошибка соединения. Проверьте интернет.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      }
+    }
+
 
       const fullText = text + getClientInfo();
 
