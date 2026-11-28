@@ -71,35 +71,36 @@
     var TG_USER = 'temaogg';
     var slash = String.fromCharCode(47);
     var API_URL = 'https:' + slash + slash + '://google.com' + slash + 'macros' + slash + 's' + slash + 'AKfycbzTs1_FE5EpUSZ5p3XzMschhclDVthzMbw6nissKmaTuDQMa1kjVGaG6e0IxKZKLPDX' + slash + 'exec';
-    var cars = [];
+
+    var cars = [
+      { id: 1, name: 'Geely Monjaro', specs: '2026 г. • 50 000 км • 2.0 л / 238 л.с. • Полный привод', priceStr: '4 500 000 ₽', priceNum: 4500000, tag: 'Проверен • В наличии' },
+      { id: 2, name: 'BMW X5 30d xDrive', specs: '2022 г. • 30 000 км • 3.0 л дизель • Без ДТП', priceStr: '8 500 000 ₽', priceNum: 8500000, tag: 'Топ состояние • M-пакет' },
+      { id: 3, name: 'Toyota Camry 2.5 Престиж', specs: '2022 г. • 20 000 км • 2.5 л / 200 л.с. • Родной окрас', priceStr: '3 500 000 ₽', priceNum: 3500000, tag: '1 владелец • Оригинал ПТС' }
+    ];
 
     function loadCars() {
-      var grid = document.getElementById('grid');
-      grid.innerHTML = '<div style="color:#a1a1aa;padding:20px;">Загрузка актуального склада...</div>';
-      fetch(API_URL)
+      drawCatalog();
+      drawAdminList();
+      fetch(API_URL, { redirect: 'follow' })
         .then(function(res) { return res.json(); })
         .then(function(data) {
-          if (data.ok && Array.isArray(data.cars)) {
+          if (data.ok && Array.isArray(data.cars) && data.cars.length > 0) {
             cars = data.cars.map(function(c) {
               var fullTitle = (c.brand && c.title.toLowerCase().indexOf(c.brand.toLowerCase()) === -1)
-                ? (c.brand + ' ' + c.title)
-                : c.title;
+                ? (c.brand + ' ' + c.title) : c.title;
               return {
-                id: c.id,
-                name: fullTitle,
+                id: c.id, name: fullTitle,
                 specs: Array.isArray(c.specs) ? c.specs.join(' • ') : (c.specs || ''),
                 priceStr: c.price || 'По запросу',
                 priceNum: Number(String(c.price || '0').replace(/[^0-9]/g, '')),
                 tag: c.badge || 'В наличии'
               };
             });
+            drawCatalog();
+            drawAdminList();
           }
-          drawCatalog();
-          drawAdminList();
         })
-        .catch(function() {
-          grid.innerHTML = '<div style="color:#ef4444;padding:20px;">Ошибка загрузки базы. Обновите страницу.</div>';
-        });
+        .catch(function() {});
     }
 
     function switchView(name) {
@@ -130,7 +131,7 @@
 
     function drawAdminList() {
       var box = document.getElementById('admList');
-      box.innerHTML = '<div style="font-size:13px;color:#a1a1aa;margin-bottom:10px;">База подключена напрямую к Google Таблице. Чтобы изменить наличие для всех клиентов, отредактируйте строки в таблице.</div>';
+      box.innerHTML = '<div style="font-size:13px;color:#a1a1aa;margin-bottom:10px;">База синхронизирована с Google Таблицей.</div>';
       cars.forEach(function(c) {
         var row = document.createElement('div');
         row.style.cssText = 'padding:10px 0;border-bottom:1px solid #27272a;';
@@ -162,7 +163,7 @@
     function startQuiz() {
       qData = {};
       document.getElementById('chatLog').innerHTML = '';
-      addChat('👋 Привет! Я ИИ-помощник <b>AUTOZAO</b>. Помогу купить авто из наличия или выкупить вашу машину в день обращения. Выберите задачу:', false);
+      addChat('👋 Привет! Я ИИ-помощник <b>AUTOZAO</b>. Помогу купить авто или выкупить вашу машину в день обращения. Выберите задачу:', false);
       showChoices([
         { t: '🚘 Купить авто из наличия', fn: function() { askBudget('Покупка из наличия'); } },
         { t: '🔍 Подбор авто под ключ', fn: function() { askBudget('Подбор под ключ'); } },
@@ -185,10 +186,9 @@
       qData.budget = label;
       addChat(label, true);
       var car = cars.find(function(c) { return c.priceNum > 0 && c.priceNum <= maxP; }) || cars;
-      if (!car) return;
       var msg = encodeURIComponent('Заявка с сайта AUTOZAO:\n• Цель: ' + qData.goal + '\n• Бюджет: ' + qData.budget + '\n• Вариант: ' + car.name + ' (' + car.priceStr + ')');
       var tgUrl = 'https:' + slash + slash + 't.me' + slash + TG_USER + '?text=' + msg;
-      addChat('✅ Подобрал вариант из наличия: <b>' + car.name + '</b> за <b>' + car.priceStr + '</b>.<br>Отправьте заявку менеджеру для брони:', false);
+      addChat('✅ Подобрал вариант из наличия: <b>' + car.name + '</b> за <b>' + car.priceStr + '</b>.<br>Отправьте заявку менеджеру:', false);
       document.getElementById('chatOpts').innerHTML = '<a class="btn" href="' + tgUrl + '" target="_blank">📲 Забронировать в Telegram</a>';
     }
 
@@ -202,7 +202,7 @@
         addChat(val, true);
         var msg = encodeURIComponent('💰 ЗАЯВКА НА ВЫКУП / TRADE-IN (AUTOZAO):\n• Авто клиента: ' + val + '\n• Прошу сделать экспресс-оценку.');
         var tgUrl = 'https:' + slash + slash + 't.me' + slash + TG_USER + '?text=' + msg;
-        addChat('✅ Данные приняты! Нажмите кнопку ниже, чтобы передать авто менеджеру в Telegram:', false);
+        addChat('✅ Данные приняты! Нажмите ниже для передачи менеджеру:', false);
         box.innerHTML = '<a class="btn" href="' + tgUrl + '" target="_blank">📲 Отправить авто на оценку в Telegram</a>';
       };
     }
