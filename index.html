@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Autozao — Каталог и выкуп авто</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #facc15;
+      --accent-dark: #eab308;
+      --dark: #111827;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    .header { background: var(--dark); color: #fff; padding: 18px 16px 20px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: 0.3px; }
+    .logo-badge { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--dark); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; }
+    .status-pill { background: rgba(250, 204, 21, 0.16); color: var(--accent); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .subtitle { color: #9ca3af; font-size: 13px; margin-top: 6px; }
+
+    .container { padding: 14px 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip { background: var(--card); border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    .car-card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border); }
+    .car-badge { display: inline-block; background: #fef9c3; color: #854d0e; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; }
+    .car-title { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
+    .car-specs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .spec { background: var(--bg); color: var(--muted); font-size: 12px; padding: 4px 8px; border-radius: 8px; font-weight: 500; }
+    .car-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 10px; }
+    .price { font-size: 18px; font-weight: 800; color: var(--text); }
+
+    .btn { background: var(--accent); color: var(--dark); border: none; border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    .btn:active { transform: scale(0.98); background: var(--accent-dark); }
+    .btn-full { width: 100%; padding: 14px; font-size: 15px; margin-top: 8px; }
+
+    .form-card { background: var(--card); border-radius: 16px; padding: 16px; border: 1px solid var(--border); }
+    .form-title { font-size: 18px; font-weight: 700; margin: 0 0 4px; }
+    .form-desc { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); font-size: 14px; color: var(--text); outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--dark); background: #fff; }
+
+    .tabbar { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid var(--border); display: flex; padding: 8px 6px 14px; z-index: 100; }
+    .tab { flex: 1; text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .tab.active { color: var(--dark); }
+    .tab-icon { font-size: 18px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="logo-badge">AZ</div>
+        <span>AUTOZAO</span>
+      </div>
+      <div class="status-pill">● Онлайн 24/7</div>
+    </div>
+    <div class="subtitle">Москва • Авто в наличии, срочный выкуп и подбор</div>
+  </div>
+
+  <div class="container">
+    <!-- ВКЛАДКА 1: КАТАЛОГ -->
+    <div id="tab-catalog" class="section active">
+      <div class="filters">
+        <div class="chip active" onclick="filterCars('all', this)">Все авто (3)</div>
+        <div class="chip" onclick="filterCars('bmw', this)">BMW</div>
+        <div class="chip" onclick="filterCars('toyota', this)">Toyota</div>
+      </div>
+      <div id="cars-list"></div>
+    </div>
+
+    <!-- ВКЛАДКА 2: СРОЧНЫЙ ВЫКУП -->
+    <div id="tab-buyout" class="section">
+      <div class="form-card">
+        <h3 class="form-title">Оценка авто на выкуп</h3>
+        <p class="form-desc">Заполните данные за 30 секунд — менеджер сразу свяжется и назовёт сумму выкупа.</p>
+        <div class="field">
+          <label>Марка, модель и год выпуска</label>
+          <input type="text" id="b-car" placeholder="Например: BMW 5 серии, 2021" />
+        </div>
+        <div class="field">
+          <label>Пробег (км)</label>
+          <input type="number" id="b-mileage" placeholder="Например: 55000" />
+        </div>
+        <div class="field">
+          <label>Состояние / окрасы / ДТП</label>
+          <select id="b-cond">
+            <option value="Без ДТП, родной окрас">Без ДТП, родной окрас</option>
+            <option value="Были косметические окрасы">Были косметические окрасы</option>
+            <option value="Требует вложений / после ДТП">Требует вложений / после ДТП</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Желаемая цена (₽)</label>
+          <input type="text" id="b-price" placeholder="Например: 4 200 000" />
+        </div>
+        <div class="field">
+          <label>Ваш телефон для связи</label>
+          <input type="tel" id="b-phone" placeholder="+7 (999) 000-00-00" />
+        </div>
+        <button class="btn btn-full" onclick="sendBuyout()">Отправить на оценку</button>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 3: ПОДБОР АВТО -->
+    <div id="tab-request" class="section">
+      <div class="form-card">
+        <h3 class="form-title">Подбор авто под запрос</h3>
+        <p class="form-desc">Укажите параметры — подберём проверенный вариант под ваш бюджет.</p>
+        <div class="field">
+          <label>Какой автомобиль ищете?</label>
+          <input type="text" id="r-car" placeholder="Например: BMW X5 или Mercedes E-class" />
+        </div>
+        <div class="field">
+          <label>Бюджет (₽)</label>
+          <input type="text" id="r-budget" placeholder="Например: до 6 500 000" />
+        </div>
+        <div class="field">
+          <label>Пожелания (год, пробег, комплектация)</label>
+          <textarea id="r-notes" rows="3" placeholder="От 2020 года, пробег до 60 000 км, без ДТП"></textarea>
+        </div>
+        <div class="field">
+          <label>Ваш телефон или @username</label>
+          <input type="text" id="r-contact" placeholder="+7 (999) 000-00-00" />
+        </div>
+        <button class="btn btn-full" onclick="sendRequest()">Оставить заявку на подбор</button>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab active" onclick="switchTab('catalog', this)">
+      <span class="tab-icon">🚗</span>
+      <span>В наличии</span>
+    </div>
+    <div class="tab" onclick="switchTab('buyout', this)">
+      <span class="tab-icon">💰</span>
+      <span>Выкуп авто</span>
+    </div>
+    <div class="tab" onclick="switchTab('request', this)">
+      <span class="tab-icon">🔎</span>
+      <span>Подбор</span>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const MANAGER_USERNAME = "temaogg";
+
+    const CARS = [
+      {
+        brand: "bmw",
+        badge: "Проверен • В наличии",
+        title: "BMW 5 серии 530i xDrive",
+        specs: ["2021 г.", "50 000 км", "2.0 л / 249 л.с.", "Полный привод"],
+        price: "4 500 000 ₽"
+      },
+      {
+        brand: "bmw",
+        badge: "Топ состояние • M-пакет",
+        title: "BMW X5 30d xDrive",
+        specs: ["2022 г.", "30 000 км", "3.0 л дизель", "Без ДТП"],
+        price: "8 500 000 ₽"
+      },
+      {
+        brand: "toyota",
+        badge: "1 владелец • Оригинал ПТС",
+        title: "Toyota Camry 2.5 Престиж",
+        specs: ["2022 г.", "20 000 км", "2.5 л / 200 л.с.", "Родной окрас"],
+        price: "3 500 000 ₽"
+      }
+    ];
+
+    function renderCars(filter = "all") {
+      const list = document.getElementById("cars-list");
+      list.innerHTML = "";
+      const filtered = filter === "all" ? CARS : CARS.filter(c => c.brand === filter);
+      filtered.forEach(car => {
+        const specsHtml = car.specs.map(s => `<span class="spec">${s}</span>`).join("");
+        list.innerHTML += `
+          <div class="car-card">
+            <div class="car-badge">${car.badge}</div>
+            <h3 class="car-title">${car.title}</h3>
+            <div class="car-specs">${specsHtml}</div>
+            <div class="car-footer">
+              <div class="price">${car.price}</div>
+              <button class="btn" onclick="bookCar('${car.title}', '${car.price}')">Записаться</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function filterCars(brand, el) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderCars(brand);
+    }
+
+    function switchTab(tabId, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      el.classList.add("active");
+    }
+
+    function openTelegramWithText(text) {
+      const url = `https://t.me{MANAGER_USERNAME}?text=${encodeURIComponent(text)}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    function bookCar(title, price) {
+      const msg = `Здравствуйте! Интересует автомобиль из каталога Autozao:\n🚗 ${title}\n💰 Цена: ${price}\nХочу записаться на просмотр.`;
+      openTelegramWithText(msg);
+    }
+
+    function sendBuyout() {
+      const car = document.getElementById("b-car").value.trim();
+      const mileage = document.getElementById("b-mileage").value.trim();
+      const cond = document.getElementById("b-cond").value;
+      const price = document.getElementById("b-price").value.trim();
+      const phone = document.getElementById("b-phone").value.trim();
+
+      if (!car || !phone) {
+        alert("Пожалуйста, укажите модель авто и телефон для связи.");
+        return;
+      }
+
+      const msg = `🔥 Заявка на СРОЧНЫЙ ВЫКУП (Autozao):\n🚗 Авто: ${car}\n🛣 Пробег: ${mileage || "не указан"} км\n📋 Состояние: ${cond}\n💰 Желаемая цена: ${price || "оценка менеджера"} ₽\n📞 Контакт: ${phone}`;
+      openTelegramWithText(msg);
+    }
+
+    function sendRequest() {
+      const car = document.getElementById("r-car").value.trim();
+      const budget = document.getElementById("r-budget").value.trim();
+      const notes = document.getElementById("r-notes").value.trim();
+      const contact = document.getElementById("r-contact").value.trim();
+
+      if (!car || !contact) {
+        alert("Пожалуйста, укажите желаемый автомобиль и контакт для связи.");
+        return;
+      }
+
+      const msg = `🔎 Заявка на ПОДБОР АВТО (Autozao):\n🚗 Запрос: ${car}\n💰 Бюджет: ${budget || "не указан"} ₽\n📝 Пожелания: ${notes || "без доп. пожеланий"}\n📞 Контакт: ${contact}`;
+      openTelegramWithText(msg);
+    }
+
+    renderCars();
+  </script>
+</body>
+</html>
