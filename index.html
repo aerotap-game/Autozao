@@ -113,7 +113,8 @@
     </div>
   </main>
   <script>
-    const TG_USERNAME = 'Autozao_bot'; // Замени на юзернейм менеджера или бота (без @)
+      <script>
+    const TG_USERNAME = 'temaogg';
 
     let cars = JSON.parse(localStorage.getItem('autozao_pro_v1')) || [
       { name: 'BMW 5 серии 530i xDrive', year: '2021 г.', engine: '2.0 Бензин • АТ', km: '48 000 км', drive: 'Полный привод', price: 3890000, tag: 'Хит продаж' },
@@ -135,35 +136,18 @@
       const list = cars.filter(c => c.name.toLowerCase().includes(q) || c.year.toLowerCase().includes(q));
       document.getElementById('cars-grid').innerHTML = list.map(c => {
         const credit = Math.round(c.price / 60).toLocaleString('ru-RU');
-        const msg = encodeURIComponent(`Здравствуйте! Интересует ${c.name} (${c.year}) за ${c.price.toLocaleString('ru-RU')} ₽ с сайта AUTOZAO.`);
-        return `<div class="card">
-          <div>
-            <div class="card-top"><span class="badge">${c.tag}</span><span class="vin-ok">✓ VIN проверен</span></div>
-            <div class="car-name">${c.name}</div>
-            <div class="specs-grid">
-              <div class="spec-pill">📅 ${c.year}</div>
-              <div class="spec-pill">⚙️ ${c.engine}</div>
-              <div class="spec-pill">🛣 ${c.km}</div>
-              <div class="spec-pill">🛞 ${c.drive}</div>
-            </div>
-          </div>
-          <div>
-            <div class="price-row">
-              <div><div class="price">${c.price.toLocaleString('ru-RU')} ₽</div></div>
-              <div class="credit">от ${credit} ₽/мес</div>
-            </div>
-            <a class="btn" href="https://t.me{TG_USERNAME}?text=${msg}" target="_blank">Забронировать в Telegram</a>
-          </div>
-        </div>`;
+        const msg = encodeURIComponent('Здравствуйте! Интересует ' + c.name + ' (' + c.year + ') за ' + c.price.toLocaleString('ru-RU') + ' ₽ с сайта AUTOZAO.');
+        const link = 'https://t.me' + TG_USERNAME + '?text=' + msg;
+        return '<div class="card"><div><div class="card-top"><span class="badge">' + c.tag + '</span><span class="vin-ok">✓ VIN проверен</span></div><div class="car-name">' + c.name + '</div><div class="specs-grid"><div class="spec-pill">📅 ' + c.year + '</div><div class="spec-pill">⚙️ ' + c.engine + '</div><div class="spec-pill">🛣 ' + c.km + '</div><div class="spec-pill">🛞 ' + c.drive + '</div></div></div><div><div class="price-row"><div><div class="price">' + c.price.toLocaleString('ru-RU') + ' ₽</div></div><div class="credit">от ' + credit + ' ₽/мес</div></div><a class="btn" href="' + link + '" target="_blank">Забронировать в Telegram</a></div></div>';
       }).join('');
     };
 
     let quiz = {};
     function pushMsg(html, isUser) {
-      document.getElementById('chat-messages').innerHTML += `<div class="msg ${isUser ? 'user' : 'bot'}">${html}</div>`;
+      document.getElementById('chat-messages').innerHTML += '<div class="msg ' + (isUser ? 'user' : 'bot') + '">' + html + '</div>';
     }
     function setChoices(items) {
-      document.getElementById('chat-options').innerHTML = items.map(i => `<button class="opt-btn" onclick="${i.action}">${i.text}</button>`).join('');
+      document.getElementById('chat-options').innerHTML = items.map(i => '<button class="opt-btn" onclick="' + i.action + '">' + i.text + '</button>').join('');
     }
 
     window.resetBot = function() {
@@ -206,12 +190,10 @@
       quiz.budget = label;
       pushMsg(label, true);
       const found = cars.find(c => c.price <= maxPrice) || cars[0];
-      const text = encodeURIComponent(`Заявка с сайта AUTOZAO:\n• Цель: ${quiz.goal}\n• Кузов: ${quiz.body}\n• Бюджет: ${quiz.budget}\n• Подобранное авто: ${found.name} (${found.price.toLocaleString('ru-RU')} ₽)`);
-      pushMsg(`✅ <b>Подбор завершен!</b><br>По вашим параметрам идеально подходит: <b>${found.name}</b> (${found.year}, ${found.km}) за <b>${found.price.toLocaleString('ru-RU')} ₽</b>.<br><br>Нажмите кнопку ниже, чтобы менеджер закрепил за вами авто и прислал отчет Автотеки:`, false);
-      document.getElementById('chat-options').innerHTML = `
-        <a class="btn" href="https://t.me{TG_USERNAME}?text=${text}" target="_blank">📲 Получить отчет и бронь в Telegram</a>
-        <button class="opt-btn" style="text-align:center;" onclick="resetBot()">🔄 Пройти опрос заново</button>
-      `;
+      const text = encodeURIComponent('Заявка с сайта AUTOZAO:\n• Цель: ' + quiz.goal + '\n• Кузов: ' + quiz.body + '\n• Бюджет: ' + quiz.budget + '\n• Подобранное авто: ' + found.name + ' (' + found.price.toLocaleString('ru-RU') + ' ₽)');
+      const link = 'https://t.me' + TG_USERNAME + '?text=' + text;
+      pushMsg('✅ <b>Подбор завершен!</b><br>По вашим параметрам идеально подходит: <b>' + found.name + '</b> (' + found.year + ', ' + found.km + ') за <b>' + found.price.toLocaleString('ru-RU') + ' ₽</b>.<br><br>Нажмите кнопку ниже, чтобы менеджер закрепил за вами авто и прислал отчет Автотеки:', false);
+      document.getElementById('chat-options').innerHTML = '<a class="btn" href="' + link + '" target="_blank">📲 Получить отчет и бронь в Telegram</a><button class="opt-btn" style="text-align:center;" onclick="resetBot()">🔄 Пройти опрос заново</button>';
     };
 
     let logoTaps = 0;
