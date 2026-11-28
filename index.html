@@ -17,7 +17,7 @@
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
     .header { background: var(--dark); color: #fff; padding: 18px 16px 20px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
     .header-top { display: flex; align-items: center; justify-content: space-between; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: 0.3px; }
@@ -58,6 +58,14 @@
     .tab { flex: 1; text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .tab.active { color: var(--dark); }
     .tab-icon { font-size: 18px; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; border-radius: 18px; padding: 18px; width: 100%; max-width: 380px; }
+    .modal h4 { margin: 0 0 8px; font-size: 17px; }
+    .modal pre { background: var(--bg); padding: 10px; border-radius: 10px; font-size: 12px; white-space: pre-wrap; margin: 0 0 12px; font-family: inherit; }
+    .modal-actions { display: flex; gap: 8px; }
+    .btn-sec { background: var(--bg); color: var(--text); }
   </style>
 </head>
 <body>
@@ -74,7 +82,6 @@
   </div>
 
   <div class="container">
-    <!-- ВКЛАДКА 1: КАТАЛОГ -->
     <div id="tab-catalog" class="section active">
       <div class="filters">
         <div class="chip active" onclick="filterCars('all', this)">Все авто (3)</div>
@@ -84,7 +91,6 @@
       <div id="cars-list"></div>
     </div>
 
-    <!-- ВКЛАДКА 2: СРОЧНЫЙ ВЫКУП -->
     <div id="tab-buyout" class="section">
       <div class="form-card">
         <h3 class="form-title">Оценка авто на выкуп</h3>
@@ -113,11 +119,10 @@
           <label>Ваш телефон для связи</label>
           <input type="tel" id="b-phone" placeholder="+7 (999) 000-00-00" />
         </div>
-        <button class="btn btn-full" onclick="sendBuyout()">Отправить на оценку</button>
+        <button type="button" class="btn btn-full" onclick="sendBuyout()">Отправить на оценку</button>
       </div>
     </div>
 
-    <!-- ВКЛАДКА 3: ПОДБОР АВТО -->
     <div id="tab-request" class="section">
       <div class="form-card">
         <h3 class="form-title">Подбор авто под запрос</h3>
@@ -138,7 +143,7 @@
           <label>Ваш телефон или @username</label>
           <input type="text" id="r-contact" placeholder="+7 (999) 000-00-00" />
         </div>
-        <button class="btn btn-full" onclick="sendRequest()">Оставить заявку на подбор</button>
+        <button type="button" class="btn btn-full" onclick="sendRequest()">Оставить заявку на подбор</button>
       </div>
     </div>
   </div>
@@ -157,11 +162,28 @@
     </div>
   </div>
 
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+  <div id="order-modal" class="modal-bg">
+    <div class="modal">
+      <h4>Заявка сформирована ✅</h4>
+      <pre id="modal-text"></pre>
+      <div class="modal-actions">
+        <button type="button" class="btn" style="flex:1" id="modal-send-btn">Отправить в ТГ</button>
+        <button type="button" class="btn btn-sec" onclick="copyOrderText()">Копировать</button>
+      </div>
+      <button type="button" class="btn btn-sec btn-full" style="margin-top:8px; padding:10px;" onclick="closeModal()">Закрыть</button>
+    </div>
+  </div>
 
+  <script>
     const MANAGER_USERNAME = "temaogg";
+    let currentOrderText = "";
+
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      }
+    } catch (e) {}
 
     const CARS = [
       {
@@ -189,21 +211,24 @@
 
     function renderCars(filter = "all") {
       const list = document.getElementById("cars-list");
+      if (!list) return;
       list.innerHTML = "";
       const filtered = filter === "all" ? CARS : CARS.filter(c => c.brand === filter);
       filtered.forEach(car => {
         const specsHtml = car.specs.map(s => `<span class="spec">${s}</span>`).join("");
-        list.innerHTML += `
-          <div class="car-card">
-            <div class="car-badge">${car.badge}</div>
-            <h3 class="car-title">${car.title}</h3>
-            <div class="car-specs">${specsHtml}</div>
-            <div class="car-footer">
-              <div class="price">${car.price}</div>
-              <button class="btn" onclick="bookCar('${car.title}', '${car.price}')">Записаться</button>
-            </div>
+        const card = document.createElement("div");
+        card.className = "car-card";
+        card.innerHTML = `
+          <div class="car-badge">${car.badge}</div>
+          <h3 class="car-title">${car.title}</h3>
+          <div class="car-specs">${specsHtml}</div>
+          <div class="car-footer">
+            <div class="price">${car.price}</div>
+            <button type="button" class="btn">Записаться</button>
           </div>
         `;
+        card.querySelector("button").onclick = () => bookCar(car.title, car.price);
+        list.appendChild(card);
       });
     }
 
@@ -220,18 +245,30 @@
       el.classList.add("active");
     }
 
-    function openTelegramWithText(text) {
+    function showOrderModal(text) {
+      currentOrderText = text;
+      document.getElementById("modal-text").textContent = text;
+      document.getElementById("order-modal").classList.add("open");
       const url = `https://t.me{MANAGER_USERNAME}?text=${encodeURIComponent(text)}`;
-      if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(url);
-      } else {
-        window.open(url, "_blank");
+      document.getElementById("modal-send-btn").onclick = function() {
+        window.location.href = url;
+      };
+    }
+
+    function closeModal() {
+      document.getElementById("order-modal").classList.remove("open");
+    }
+
+    function copyOrderText() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(currentOrderText);
+        alert("Текст заявки скопирован!");
       }
     }
 
     function bookCar(title, price) {
       const msg = `Здравствуйте! Интересует автомобиль из каталога Autozao:\n🚗 ${title}\n💰 Цена: ${price}\nХочу записаться на просмотр.`;
-      openTelegramWithText(msg);
+      showOrderModal(msg);
     }
 
     function sendBuyout() {
@@ -247,7 +284,7 @@
       }
 
       const msg = `🔥 Заявка на СРОЧНЫЙ ВЫКУП (Autozao):\n🚗 Авто: ${car}\n🛣 Пробег: ${mileage || "не указан"} км\n📋 Состояние: ${cond}\n💰 Желаемая цена: ${price || "оценка менеджера"} ₽\n📞 Контакт: ${phone}`;
-      openTelegramWithText(msg);
+      showOrderModal(msg);
     }
 
     function sendRequest() {
@@ -262,10 +299,11 @@
       }
 
       const msg = `🔎 Заявка на ПОДБОР АВТО (Autozao):\n🚗 Запрос: ${car}\n💰 Бюджет: ${budget || "не указан"} ₽\n📝 Пожелания: ${notes || "без доп. пожеланий"}\n📞 Контакт: ${contact}`;
-      openTelegramWithText(msg);
+      showOrderModal(msg);
     }
 
-    renderCars();
+    document.addEventListener("DOMContentLoaded", () => renderCars("all"));
+    renderCars("all");
   </script>
 </body>
 </html>
