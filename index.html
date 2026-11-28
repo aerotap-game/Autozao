@@ -175,9 +175,15 @@
       } catch (e) {}
     }
 
-    function sendCloud(params) {
+       function sendCloud(params) {
       const q = Object.keys(params).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`).join("&");
-      fetch(`${SHEET_URL}?${q}&t=${Date.now()}`, { mode: "no-cors" }).catch(() => {});
+      const iframe = document.createElement("iframe");
+      iframe.style.display = "none";
+      iframe.src = `${SHEET_URL}?${q}&t=${Date.now()}`;
+      document.body.appendChild(iframe);
+      setTimeout(() => iframe.remove(), 6000);
+    }
+
     }
 
     function tapLogo() {
