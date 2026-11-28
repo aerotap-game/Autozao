@@ -122,7 +122,7 @@
     }
 
     function send(text) {
-      const url = `https://t.me{MANAGER}?text=${encodeURIComponent(text)}`;
+      const url = `https://t.me/TemaOgg?text=${encodeURIComponent(text)}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
       else window.open(url, "_blank");
     }
