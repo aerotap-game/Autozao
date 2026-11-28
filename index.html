@@ -390,18 +390,22 @@
       }
     }
 
-       function sendOrder(text, btn) {
+           function sendOrder(text, btn) {
+      const manager = "temaogg";
       const fullText = text + getClientInfo();
-      const token = "9038088933:AAFJ-THb-Nf2YQz-VojBfUkigt0hilUgpbc";
-      const chatId = "-1005931449228";
-      const s = document.createElement("script");
-      s.src = `https://telegram.org{token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(fullText)}&callback=void`;
-      document.body.appendChild(s);
-      setTimeout(() => s.remove(), 3000);
+      const url = `https://t.me{manager}?text=${encodeURIComponent(fullText)}`;
+      
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
 
       document.getElementById("modal-summary").textContent = text;
       document.getElementById("success-modal").classList.add("open");
       return Promise.resolve();
+    }
+
     }
 
 
