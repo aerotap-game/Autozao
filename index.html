@@ -3,294 +3,203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Autozao — Каталог, выкуп и автоответчик</title>
+  <title>Autozao</title>
   <script src="https://telegram.org"></script>
   <style>
-    :root { --bg:#f4f5f7; --card:#fff; --text:#111827; --muted:#6b7280; --accent:#facc15; --dark:#111827; --border:#e5e7eb; --red:#dc2626; --green:#16a34a; }
-    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
-    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:85px; }
-    .header { background:var(--dark); color:#fff; padding:18px 16px 20px; border-radius:0 0 20px 20px; }
-    .header-top { display:flex; align-items:center; justify-content:space-between; }
-    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; cursor:pointer; user-select:none; }
-    .logo { width:34px; height:34px; border-radius:50%; background:var(--accent); color:var(--dark); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px; }
-    .pill { background:rgba(250,204,21,.16); color:var(--accent); padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; }
-    .sub { color:#9ca3af; font-size:13px; margin-top:6px; }
-    .wrap { padding:14px 16px; }
-    .sec { display:none; }
-    .sec.active { display:block; }
-    .filters { display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:8px; }
-    .chip { background:var(--card); border:1px solid var(--border); padding:8px 14px; border-radius:20px; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer; }
-    .chip.active { background:var(--dark); color:#fff; border-color:var(--dark); }
-    .card { background:var(--card); border-radius:16px; padding:14px; margin-bottom:12px; border:1px solid var(--border); }
-    .badge { display:inline-block; background:#fef9c3; color:#854d0e; font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px; margin-bottom:6px; }
-    .title { font-size:17px; font-weight:700; margin:0 0 6px; }
-    .specs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
-    .spec { background:var(--bg); color:var(--muted); font-size:12px; padding:4px 8px; border-radius:8px; }
-    .foot { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--border); padding-top:10px; }
-    .price { font-size:18px; font-weight:800; }
-    .btn { background:var(--accent); color:var(--dark); border:none; border-radius:12px; padding:11px 16px; font-size:14px; font-weight:700; cursor:pointer; }
-    .btn-full { width:100%; padding:14px; font-size:15px; margin-top:8px; }
-    .btn-del { background:#fee2e2; color:var(--red); padding:7px 12px; font-size:12px; }
-    .field { margin-bottom:12px; }
-    .field label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px; }
-    .field input, .field select, .field textarea { width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); font-size:14px; outline:none; }
-    .chat-box { height:240px; overflow-y:auto; background:var(--bg); border-radius:12px; padding:10px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; }
-    .msg { max-width:85%; padding:9px 12px; border-radius:12px; font-size:13px; line-height:1.4; }
-    .msg.bot { background:#fff; border:1px solid var(--border); align-self:flex-start; }
-    .msg.usr { background:var(--dark); color:#fff; align-self:flex-end; }
-    .qchips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-    .qchip { background:#fef9c3; color:#854d0e; font-size:12px; font-weight:600; padding:6px 10px; border-radius:14px; cursor:pointer; }
-    .aitem { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); gap:8px; }
-    .tabbar { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:flex; padding:8px 4px 14px; z-index:90; }
-    .tab { flex:1; text-align:center; font-size:11px; font-weight:600; color:var(--muted); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
-    .tab.active { color:var(--dark); }
-    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:200; align-items:center; justify-content:center; padding:16px; }
-    .modal-bg.open { display:flex; }
-    .modal { background:#fff; border-radius:20px; padding:22px 18px; width:100%; max-width:350px; text-align:center; }
-    .ok-ico { width:52px; height:52px; border-radius:50%; background:#dcfce7; color:var(--green); font-size:26px; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-weight:900; }
-    .modal pre { background:var(--bg); padding:10px; border-radius:10px; font-size:12px; white-space:pre-wrap; text-align:left; margin:10px 0 14px; font-family:inherit; }
+    :root{--bg:#f4f5f7;--card:#fff;--text:#111827;--muted:#6b7280;--accent:#facc15;--dark:#111827;--border:#e5e7eb;--red:#dc2626;--green:#16a34a}
+    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
+    .hdr{background:var(--dark);color:#fff;padding:16px;border-radius:0 0 18px 18px;display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;cursor:pointer;user-select:none}
+    .logo{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--dark);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+    .pill{background:rgba(250,204,21,.16);color:var(--accent);padding:4px 10px;border-radius:16px;font-size:11px;font-weight:600}
+    .wrap{padding:14px}
+    .sec{display:none}.sec.active{display:block}
+    .filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+    .chip{background:#fff;border:1px solid var(--border);padding:7px 14px;border-radius:18px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+    .chip.active{background:var(--dark);color:#fff}
+    .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--border)}
+    .badge{display:inline-block;background:#fef9c3;color:#854d0e;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;margin-bottom:6px}
+    .title{font-size:16px;font-weight:700;margin:0 0 6px}
+    .specs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .spec{background:var(--bg);color:var(--muted);font-size:12px;padding:4px 8px;border-radius:8px}
+    .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px}
+    .price{font-size:17px;font-weight:800}
+    .btn{background:var(--accent);color:var(--dark);border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer}
+    .btn-full{width:100%;padding:13px;font-size:15px;margin-top:6px}
+    .btn-del{background:#fee2e2;color:var(--red);padding:6px 10px;font-size:12px}
+    .field{margin-bottom:10px}
+    .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+    .field input,.field select,.field textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-size:14px;outline:none}
+    .chat{height:220px;overflow-y:auto;background:var(--bg);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
+    .msg{max-width:85%;padding:8px 11px;border-radius:10px;font-size:13px}
+    .msg.bot{background:#fff;border:1px solid var(--border);align-self:flex-start}
+    .msg.usr{background:var(--dark);color:#fff;align-self:flex-end}
+    .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+    .qchip{background:#fef9c3;color:#854d0e;font-size:12px;font-weight:600;padding:5px 9px;border-radius:12px;cursor:pointer}
+    .aitem{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+    .tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;padding:8px 0 12px;z-index:90}
+    .tab{flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;gap:2px}
+    .tab.active{color:var(--dark)}
+    .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:16px}
+    .modal-bg.open{display:flex}
+    .modal{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center}
+    .modal pre{background:var(--bg);padding:10px;border-radius:10px;font-size:12px;white-space:pre-wrap;text-align:left;margin:10px 0}
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="header-top">
-      <div class="brand" onclick="tapLogo()"><div class="logo">AZ</div><span>AUTOZAO</span></div>
-      <div class="pill">● Автоответчик 24/7</div>
-    </div>
-    <div class="sub">Москва • Авто в наличии, срочный выкуп и подбор</div>
+  <div class="hdr">
+    <div class="brand" onclick="tapLogo()"><div class="logo">AZ</div><span>AUTOZAO</span></div>
+    <div class="pill">● Онлайн 24/7</div>
   </div>
-
   <div class="wrap">
-    <div id="s-catalog" class="sec active">
-      <div class="filters" id="filters"></div>
-      <div id="list"></div>
-    </div>
-
-    <div id="s-buyout" class="sec">
-      <div class="card">
-        <h3 class="title">Оценка авто на выкуп</h3>
-        <div class="field"><label>Марка, модель и год</label><input id="b-car" placeholder="BMW 5 серии, 2021"></div>
-        <div class="field"><label>Пробег (км)</label><input id="b-km" type="number" placeholder="55000"></div>
-        <div class="field"><label>Состояние</label><select id="b-cond"><option>Без ДТП, родной окрас</option><option>Косметические окрасы</option><option>Требует вложений</option></select></div>
-        <div class="field"><label>Желаемая цена (₽)</label><input id="b-price" placeholder="4 200 000"></div>
-        <div class="field"><label>Телефон</label><input id="b-phone" type="tel" placeholder="+7 (999) 000-00-00"></div>
-        <button class="btn btn-full" onclick="sendBuyout()">Отправить на оценку</button>
+    <div id="s-cat" class="sec active"><div class="filters" id="flt"></div><div id="lst"></div></div>
+    <div id="s-buy" class="sec"><div class="card">
+      <h3 class="title">Оценка авто на выкуп</h3>
+      <div class="field"><label>Марка, модель, год</label><input id="b-car" placeholder="BMW 5 серии, 2021"></div>
+      <div class="field"><label>Пробег (км)</label><input id="b-km" type="number" placeholder="55000"></div>
+      <div class="field"><label>Состояние</label><select id="b-cond"><option>Без ДТП, родной окрас</option><option>Косметические окрасы</option><option>Требует вложений</option></select></div>
+      <div class="field"><label>Желаемая цена (₽)</label><input id="b-pr" placeholder="4 200 000"></div>
+      <div class="field"><label>Телефон</label><input id="b-ph" type="tel" placeholder="+7 (999) 000-00-00"></div>
+      <button class="btn btn-full" onclick="sendBuy()">Отправить на оценку</button>
+    </div></div>
+    <div id="s-req" class="sec"><div class="card">
+      <h3 class="title">Подбор авто</h3>
+      <div class="field"><label>Какой авто ищете?</label><input id="r-car" placeholder="BMW X5"></div>
+      <div class="field"><label>Бюджет (₽)</label><input id="r-bud" placeholder="до 6 500 000"></div>
+      <div class="field"><label>Пожелания</label><textarea id="r-note" rows="2" placeholder="От 2020 г."></textarea></div>
+      <div class="field"><label>Телефон или @username</label><input id="r-cnt" placeholder="+7 (999) 000-00-00"></div>
+      <button class="btn btn-full" onclick="sendReq()">Оставить заявку</button>
+    </div></div>
+    <div id="s-cht" class="sec"><div class="card">
+      <h3 class="title">🤖 Автоответчик 24/7</h3>
+      <div class="chat" id="cbox"><div class="msg bot">Здравствуйте! Отвечу на вопросы по выкупу, кредиту, Trade-in и осмотру 👇</div></div>
+      <div class="qchips">
+        <div class="qchip" onclick="ask('Сроки выкупа?')">⏱ Выкуп</div>
+        <div class="qchip" onclick="ask('Можно в кредит?')">💳 Кредит</div>
+        <div class="qchip" onclick="ask('Где осмотр?')">📍 Адрес</div>
+        <div class="qchip" onclick="ask('Есть Trade-in?')">🔄 Trade-in</div>
       </div>
-    </div>
-
-    <div id="s-req" class="sec">
-      <div class="card">
-        <h3 class="title">Подбор авто под запрос</h3>
-        <div class="field"><label>Какой авто ищете?</label><input id="r-car" placeholder="BMW X5"></div>
-        <div class="field"><label>Бюджет (₽)</label><input id="r-bud" placeholder="до 6 500 000"></div>
-        <div class="field"><label>Пожелания</label><textarea id="r-note" rows="3" placeholder="От 2020 г., пробег до 60 000 км"></textarea></div>
-        <div class="field"><label>Телефон или @username</label><input id="r-cont" placeholder="+7 (999) 000-00-00"></div>
-        <button class="btn btn-full" onclick="sendReq()">Оставить заявку на подбор</button>
-      </div>
-    </div>
-
-    <div id="s-chat" class="sec">
-      <div class="card">
-        <h3 class="title">🤖 Автоответчик Autozao 24/7</h3>
-        <div class="chat-box" id="chat-box">
-          <div class="msg bot">Здравствуйте! Я виртуальный помощник Autozao. Отвечу за секунду на вопросы по выкупу, кредиту, трейд-ин и осмотру авто 👇</div>
-        </div>
-        <div class="qchips">
-          <div class="qchip" onclick="askBot('Как быстро проходит выкуп?')">⏱ Сроки выкупа</div>
-          <div class="qchip" onclick="askBot('Можно ли купить в кредит?')">💳 Кредит / Лизинг</div>
-          <div class="qchip" onclick="askBot('Где посмотреть авто?')">📍 Адрес осмотра</div>
-          <div class="qchip" onclick="askBot('Есть ли Trade-in?')">🔄 Trade-in</div>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <input id="chat-in" style="flex:1; padding:11px; border-radius:12px; border:1px solid var(--border);" placeholder="Напишите ваш вопрос..." onkeydown="if(event.key==='Enter')askBot()">
-          <button class="btn" onclick="askBot()">➤</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="s-admin" class="sec">
-      <div class="card">
-        <h3 class="title">⚙️ Добавить авто в наличие</h3>
-        <div class="field"><label>Марка (BMW, Toyota, Mercedes)</label><input id="a-b" placeholder="BMW"></div>
-        <div class="field"><label>Модель</label><input id="a-t" placeholder="BMW M4 Competition"></div>
-        <div class="field"><label>Статус сверху</label><input id="a-badge" placeholder="В наличии • Без ДТП"></div>
-        <div class="field"><label>Характеристики через запятую</label><input id="a-s" placeholder="2023 г., 15 000 км, 510 л.с."></div>
-        <div class="field"><label>Цена (₽)</label><input id="a-p" placeholder="10 900 000 ₽"></div>
-        <button class="btn btn-full" onclick="addCar()">+ Добавить для всех устройств</button>
-      </div>
-      <div class="card">
-        <h3 class="title">📋 Управление списком</h3>
-        <div id="alist"></div>
-      </div>
-    </div>
+      <div style="display:flex;gap:6px"><input id="cin" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border)" placeholder="Ваш вопрос..." onkeydown="if(event.key==='Enter')ask()"><button class="btn" onclick="ask()">➤</button></div>
+    </div></div>
+    <div id="s-adm" class="sec"><div class="card">
+      <h3 class="title">⚙️ Добавить авто</h3>
+      <div class="field"><label>Марка</label><input id="ab" placeholder="BMW"></div>
+      <div class="field"><label>Модель</label><input id="at" placeholder="BMW M4"></div>
+      <div class="field"><label>Статус</label><input id="abg" placeholder="В наличии • Без ДТП"></div>
+      <div class="field"><label>Характеристики через запятую</label><input id="as" placeholder="2023 г., 15 000 км"></div>
+      <div class="field"><label>Цена (₽)</label><input id="ap" placeholder="10 900 000 ₽"></div>
+      <button class="btn btn-full" onclick="addC()">+ Добавить для всех</button>
+    </div><div class="card"><h3 class="title">Список</h3><div id="alst"></div></div></div>
   </div>
-  <div class="tabbar">
-    <div class="tab active" onclick="go('catalog',this)"><span>🚗</span><span>В наличии</span></div>
-    <div class="tab" onclick="go('buyout',this)"><span>💰</span><span>Выкуп</span></div>
+  <div class="tabs">
+    <div class="tab active" onclick="go('cat',this)"><span>🚗</span><span>В наличии</span></div>
+    <div class="tab" onclick="go('buy',this)"><span>💰</span><span>Выкуп</span></div>
     <div class="tab" onclick="go('req',this)"><span>🔎</span><span>Подбор</span></div>
-    <div class="tab" onclick="go('chat',this)"><span>🤖</span><span>Вопросы</span></div>
+    <div class="tab" onclick="go('cht',this)"><span>🤖</span><span>Вопросы</span></div>
   </div>
-
-  <div id="ok-modal" class="modal-bg">
-    <div class="modal">
-      <div class="ok-ico">✓</div>
-      <h3 style="margin:0 0 6px;">Заявка отправлена!</h3>
-      <p style="margin:0;font-size:13px;color:#6b7280;">Передана в рабочий чат менеджеров Autozao.</p>
-      <pre id="ok-text"></pre>
-      <button class="btn btn-full" onclick="document.getElementById('ok-modal').classList.remove('open')">Отлично</button>
-    </div>
-  </div>
-
+  <div id="okm" class="modal-bg"><div class="modal">
+    <div style="font-size:34px;color:var(--green)">✓</div>
+    <h3 style="margin:6px 0">Заявка отправлена!</h3>
+    <pre id="okt"></pre>
+    <button class="btn btn-full" onclick="document.getElementById('okm').classList.remove('open')">Отлично</button>
+  </div></div>
   <script>
-    const SHEET_URL = "https://google.com";
-    const ADMIN_PASS = "7777";
+    const URL = "https://google.com";
+    const PASS = "7777";
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const DEF = [
-      { id:1, b:"BMW", badge:"Проверен • В наличии", t:"BMW 5 серии 530i xDrive", s:["2021 г.","50 000 км","2.0 л / 249 л.с.","Полный привод"], p:"4 500 000 ₽" },
-      { id:2, b:"BMW", badge:"Топ состояние • M-пакет", t:"BMW X5 30d xDrive", s:["2022 г.","30 000 км","3.0 л дизель","Без ДТП"], p:"8 500 000 ₽" },
-      { id:3, b:"Toyota", badge:"1 владелец • Оригинал ПТС", t:"Toyota Camry 2.5 Престиж", s:["2022 г.","20 000 км","2.5 л / 200 л.с.","Родной окрас"], p:"3 500 000 ₽" }
+    let cars = JSON.parse(localStorage.getItem("az_c") || "null") || [
+      {id:1,b:"BMW",bg:"Проверен • В наличии",t:"BMW 5 серии 530i xDrive",s:["2021 г.","50 000 км","249 л.с."],p:"4 500 000 ₽"},
+      {id:2,b:"BMW",bg:"Топ • M-пакет",t:"BMW X5 30d xDrive",s:["2022 г.","30 000 км","Дизель"],p:"8 500 000 ₽"},
+      {id:3,b:"Toyota",bg:"1 владелец",t:"Toyota Camry 2.5 Престиж",s:["2022 г.","20 000 км","Родной окрас"],p:"3 500 000 ₽"}
     ];
-    let cars = JSON.parse(localStorage.getItem("az_cars") || "null") || DEF;
-    let cur = "all", taps = 0, timer = null;
+    let cur = "all", taps = 0, tmr = null;
 
-    async function syncFromCloud() {
+    function cloud(p) {
+      const q = Object.keys(p).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`).join("&");
+      const f = document.createElement("iframe");
+      f.style.display = "none";
+      f.src = `${URL}?${q}&t=${Date.now()}`;
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 6000);
+    }
+
+    async function sync() {
       try {
-        const res = await fetch(SHEET_URL + "?t=" + Date.now());
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.cars) && data.cars.length > 0) {
-          cars = data.cars.map(c => ({
-            id: c.id,
-            b: c.brand || c.b || "Авто",
-            badge: c.badge || "В наличии",
-            t: c.title || c.t || "",
-            s: Array.isArray(c.specs) ? c.specs : (c.s || []),
-            p: c.price || c.p || ""
-          }));
-          localStorage.setItem("az_cars", JSON.stringify(cars));
-          draw();
-          drawAdmin();
+        const r = await fetch(URL + "?t=" + Date.now());
+        const d = await r.json();
+        if (d.ok && Array.isArray(d.cars) && d.cars.length) {
+          cars = d.cars.map(c => ({id:c.id,b:c.brand||"Авто",bg:c.badge||"В наличии",t:c.title||"",s:Array.isArray(c.specs)?c.specs:[],p:c.price||""}));
+          localStorage.setItem("az_c", JSON.stringify(cars));
+          draw(); drawAdm();
         }
-      } catch (e) {}
-    }
-
-       function sendCloud(params) {
-      const q = Object.keys(params).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`).join("&");
-      const iframe = document.createElement("iframe");
-      iframe.style.display = "none";
-      iframe.src = `${SHEET_URL}?${q}&t=${Date.now()}`;
-      document.body.appendChild(iframe);
-      setTimeout(() => iframe.remove(), 6000);
-    }
-
+      } catch(e) {}
     }
 
     function tapLogo() {
-      taps++; clearTimeout(timer);
-      timer = setTimeout(() => taps = 0, 1500);
+      taps++; clearTimeout(tmr); tmr = setTimeout(() => taps = 0, 1500);
       if (taps >= 5) {
         taps = 0;
-        const p = prompt("Пароль администратора:");
-        if (p === ADMIN_PASS) {
+        if (prompt("Пароль:") === PASS) {
           document.querySelectorAll(".sec,.tab").forEach(x => x.classList.remove("active"));
-          document.getElementById("s-admin").classList.add("active");
-          drawAdmin();
-        } else if (p !== null) alert("Неверный пароль");
+          document.getElementById("s-adm").classList.add("active");
+          drawAdm();
+        }
       }
     }
 
     function draw() {
-      const brands = ["all", ...new Set(cars.map(c => c.b))];
-      document.getElementById("filters").innerHTML = brands.map(b =>
-        `<div class="chip ${cur===b?'active':''}" onclick="cur='${b}';draw()">${b==='all'?'Все авто ('+cars.length+')':b}</div>`
-      ).join("");
-      const items = cur === "all" ? cars : cars.filter(c => c.b === cur);
-      document.getElementById("list").innerHTML = items.map(c => `
-        <div class="card">
-          <div class="badge">${c.badge}</div>
-          <h3 class="title">${c.t}</h3>
-          <div class="specs">${c.s.map(x=>`<span class="spec">${x}</span>`).join("")}</div>
-          <div class="foot">
-            <div class="price">${c.p}</div>
-            <button class="btn" onclick="sendOrder('🚘 Запись на просмотр (Autozao):\\n${c.t} — ${c.p}')">Записаться</button>
-          </div>
-        </div>
-      `).join("");
+      const br = ["all", ...new Set(cars.map(c => c.b))];
+      document.getElementById("flt").innerHTML = br.map(b => `<div class="chip ${cur===b?'active':''}" onclick="cur='${b}';draw()">${b==='all'?'Все ('+cars.length+')':b}</div>`).join("");
+      const it = cur === "all" ? cars : cars.filter(c => c.b === cur);
+      document.getElementById("lst").innerHTML = it.map(c => `<div class="card"><div class="badge">${c.bg}</div><h3 class="title">${c.t}</h3><div class="specs">${c.s.map(x=>`<span class="spec">${x}</span>`).join("")}</div><div class="foot"><div class="price">${c.p}</div><button class="btn" onclick="ord('🚘 Запись: ${c.t} — ${c.p}')">Записаться</button></div></div>`).join("");
     }
 
-    function drawAdmin() {
-      document.getElementById("alist").innerHTML = cars.map(c => `
-        <div class="aitem">
-          <div><b>${c.t}</b><br><small style="color:#6b7280">${c.b} • ${c.p}</small></div>
-          <button class="btn btn-del" onclick="delCar('${c.id}')">Удалить</button>
-        </div>
-      `).join("") || "<small>Пусто</small>";
+    function drawAdm() {
+      document.getElementById("alst").innerHTML = cars.map(c => `<div class="aitem"><div><b>${c.t}</b><br><small>${c.p}</small></div><button class="btn btn-del" onclick="delC('${c.id}')">Удалить</button></div>`).join("");
     }
 
-    function addCar() {
-      const t = document.getElementById("a-t").value.trim();
-      const p = document.getElementById("a-p").value.trim();
+    function addC() {
+      const t = document.getElementById("at").value.trim(), p = document.getElementById("ap").value.trim();
       if (!t || !p) return alert("Введите модель и цену");
-      const b = document.getElementById("a-b").value.trim() || "Авто";
-      const badge = document.getElementById("a-badge").value.trim() || "В наличии";
-      const specsStr = document.getElementById("a-s").value.trim() || "Проверен";
-      const s = specsStr.split(",").map(x=>x.trim()).filter(Boolean);
-      const id = Date.now();
-      cars.unshift({ id, b, badge, t, s, p });
-      localStorage.setItem("az_cars", JSON.stringify(cars));
-      sendCloud({ action: "add", pass: ADMIN_PASS, brand: b, badge, title: t, specs: specsStr, price: p });
-      ["a-b","a-t","a-badge","a-s","a-p"].forEach(id => document.getElementById(id).value = "");
-      draw(); drawAdmin(); alert("Авто добавлено для всех устройств!");
+      const b = document.getElementById("ab").value.trim() || "Авто", bg = document.getElementById("abg").value.trim() || "В наличии";
+      const sp = document.getElementById("as").value.trim() || "Проверен";
+      cars.unshift({id:Date.now(),b,bg,t,s:sp.split(",").map(x=>x.trim()),p});
+      localStorage.setItem("az_c", JSON.stringify(cars));
+      cloud({action:"add",pass:PASS,brand:b,badge:bg,title:t,specs:sp,price:p});
+      ["ab","at","abg","as","ap"].forEach(i => document.getElementById(i).value = "");
+      draw(); drawAdm(); alert("Добавлено!");
     }
 
-    function delCar(id) {
+    function delC(id) {
       cars = cars.filter(c => String(c.id) !== String(id));
-      localStorage.setItem("az_cars", JSON.stringify(cars));
-      sendCloud({ action: "delete", pass: ADMIN_PASS, id });
-      draw(); drawAdmin();
+      localStorage.setItem("az_c", JSON.stringify(cars));
+      cloud({action:"delete",pass:PASS,id});
+      draw(); drawAdm();
     }
 
-    function getClient() {
-      try {
-        const u = tg.initDataUnsafe.user;
-        if (u) return `\n👤 Клиент: ${u.first_name || ""} (${u.username ? '@'+u.username : 'ID '+u.id})`;
-      } catch (e) {}
-      return "";
+    function ord(txt) {
+      let u = "";
+      try { const usr = tg.initDataUnsafe.user; if (usr) u = `\n👤 ${usr.first_name||""} (${usr.username?'@'+usr.username:usr.id})`; } catch(e) {}
+      cloud({action:"order",text:txt + u});
+      document.getElementById("okt").textContent = txt;
+      document.getElementById("okm").classList.add("open");
     }
 
-    function sendOrder(text) {
-      sendCloud({ action: "order", text: text + getClient() });
-      document.getElementById("ok-text").textContent = text;
-      document.getElementById("ok-modal").classList.add("open");
-    }
-
-    function getBotReply(q) {
-      const s = q.toLowerCase();
-      if (s.includes("выкуп") || s.includes("продать") || s.includes("срок"))
-        return "⏱ Срочный выкуп занимает от 40 минут до 1,5 часов. Бесплатно выезжаем по Москве и МО, выплата сразу на карту или наличными.";
-      if (s.includes("кредит") || s.includes("лизинг") || s.includes("рассроч"))
-        return "💳 Оформляем автокредит по 2 документам (паспорт и ВУ) через 12 банков-партнеров, одобрение за 30 минут, первый взнос от 0%.";
-      if (s.includes("адрес") || s.includes("где") || s.includes("посмотреть") || s.includes("осмотр"))
-        return "📍 Площадка Autozao находится в ЗАО Москвы. Работаем ежедневно с 10:00 до 21:00 по предварительной записи.";
-      if (s.includes("trade") || s.includes("трейд") || s.includes("обмен"))
-        return "🔄 Работаем по Trade-in: оценим ваш автомобиль за 30 минут и зачтём его стоимость в счёт покупки любого авто из наличия.";
-      return "Понял ваш вопрос! Нажмите кнопку ниже — дежурный менеджер сразу подключится и ответит лично 👇";
-    }
-
-    function askBot(preset) {
-      const inp = document.getElementById("chat-in");
-      const text = (preset || inp.value).trim();
-      if (!text) return;
-      if (!preset) inp.value = "";
-      const box = document.getElementById("chat-box");
-      box.innerHTML += `<div class="msg usr">${text}</div>`;
-      const ans = getBotReply(text);
-      setTimeout(() => {
-        box.innerHTML += `<div class="msg bot">${ans}<br><button class="btn" style="margin-top:8px;padding:7px 12px;font-size:12px;" onclick="sendOrder('💬 Вопрос из бота Autozao:\\n${text.replace(/'/g,'')}')">Позвать менеджера</button></div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 250);
-      box.scrollTop = box.scrollHeight;
+    function ask(pr) {
+      const i = document.getElementById("cin"), q = (pr || i.value).trim();
+      if (!q) return; if (!pr) i.value = "";
+      const b = document.getElementById("cbox"), s = q.toLowerCase();
+      b.innerHTML += `<div class="msg usr">${q}</div>`;
+      let a = "Перевожу на дежурного менеджера — нажмите кнопку ниже 👇";
+      if (s.includes("выкуп")) a = "⏱ Выкуп за 40–90 минут по Москве и МО, выплата сразу.";
+      else if (s.includes("кредит")) a = "💳 Автокредит по 2 документам через 12 банков, первый взнос от 0%.";
+      else if (s.includes("осмотр") || s.includes("адрес")) a = "📍 Площадка в ЗАО Москвы, ежедневно 10:00–21:00.";
+      else if (s.includes("trade")) a = "🔄 Оценим ваш авто за 30 минут в счёт покупки нового.";
+      b.innerHTML += `<div class="msg bot">${a}<br><button class="btn" style="margin-top:6px;padding:6px 10px;font-size:12px" onclick="ord('💬 Вопрос: ${q.replace(/'/g,'')}')">Позвать менеджера</button></div>`;
+      b.scrollTop = b.scrollHeight;
     }
 
     function go(id, el) {
@@ -299,24 +208,19 @@
       el.classList.add("active");
     }
 
-    function sendBuyout() {
-      const car = document.getElementById("b-car").value.trim();
-      const phone = document.getElementById("b-phone").value.trim();
-      if (!car || !phone) return alert("Укажите авто и телефон");
-      sendOrder(`🔥 Выкуп авто (Autozao):\nАвто: ${car}\nПробег: ${document.getElementById("b-km").value||"-"} км\nСостояние: ${document.getElementById("b-cond").value}\nЦена: ${document.getElementById("b-price").value||"-"} ₽\nТел: ${phone}`);
-      ["b-car","b-km","b-price","b-phone"].forEach(id => document.getElementById(id).value = "");
+    function sendBuy() {
+      const c = document.getElementById("b-car").value.trim(), ph = document.getElementById("b-ph").value.trim();
+      if (!c || !ph) return alert("Укажите авто и телефон");
+      ord(`🔥 Выкуп: ${c}, пробег ${document.getElementById("b-km").value||"-"} км, ${document.getElementById("b-cond").value}, цена ${document.getElementById("b-pr").value||"-"} ₽, тел: ${ph}`);
     }
 
     function sendReq() {
-      const car = document.getElementById("r-car").value.trim();
-      const cont = document.getElementById("r-cont").value.trim();
-      if (!car || !cont) return alert("Укажите авто и контакт");
-      sendOrder(`🔎 Подбор авто (Autozao):\nЗапрос: ${car}\nБюджет: ${document.getElementById("r-bud").value||"-"} ₽\nПожелания: ${document.getElementById("r-note").value||"-"}\nКонтакт: ${cont}`);
-      ["r-car","r-bud","r-note","r-cont"].forEach(id => document.getElementById(id).value = "");
+      const c = document.getElementById("r-car").value.trim(), cnt = document.getElementById("r-cnt").value.trim();
+      if (!c || !cnt) return alert("Укажите авто и контакт");
+      ord(`🔎 Подбор: ${c}, бюджет ${document.getElementById("r-bud").value||"-"} ₽, ${document.getElementById("r-note").value||"-"}, контакт: ${cnt}`);
     }
 
-    draw();
-    syncFromCloud();
+    draw(); sync();
   </script>
 </body>
 </html>
