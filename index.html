@@ -46,6 +46,7 @@
 
     .btn { background: var(--accent); color: var(--dark); border: none; border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; }
     .btn:active { transform: scale(0.98); background: var(--accent-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-full { width: 100%; padding: 14px; font-size: 15px; margin-top: 8px; }
     .btn-del { background: #fee2e2; color: var(--red); padding: 8px 12px; font-size: 12px; }
 
@@ -89,7 +90,9 @@
   <div class="container">
     <div id="tab-catalog" class="section active">
       <div class="filters" id="brand-filters"></div>
-      <div id="cars-list"></div>
+      <div id="cars-list">
+        <div class="form-card"><p class="form-desc" style="margin:0;">Загрузка актуального каталога...</p></div>
+      </div>
     </div>
 
     <div id="tab-buyout" class="section">
@@ -120,7 +123,7 @@
           <label>Ваш телефон для связи</label>
           <input type="tel" id="b-phone" placeholder="+7 (999) 000-00-00" />
         </div>
-        <button type="button" class="btn btn-full" onclick="sendBuyout()">Отправить на оценку</button>
+        <button type="button" id="btn-buyout" class="btn btn-full" onclick="sendBuyout()">Отправить на оценку</button>
       </div>
     </div>
 
@@ -144,14 +147,14 @@
           <label>Ваш телефон или @username</label>
           <input type="text" id="r-contact" placeholder="+7 (999) 000-00-00" />
         </div>
-        <button type="button" class="btn btn-full" onclick="sendRequest()">Оставить заявку на подбор</button>
+        <button type="button" id="btn-request" class="btn btn-full" onclick="sendRequest()">Оставить заявку на подбор</button>
       </div>
     </div>
 
     <div id="tab-admin" class="section">
       <div class="form-card">
         <h3 class="form-title">⚙️ Админка: Добавить авто</h3>
-        <p class="form-desc">Добавьте новую машину в каталог наличия.</p>
+        <p class="form-desc">Новая машина сразу появится у всех клиентов в Telegram.</p>
         <div class="field">
           <label>Марка (для фильтра: BMW, Mercedes, Toyota)</label>
           <input type="text" id="a-brand" placeholder="BMW" />
@@ -172,12 +175,12 @@
           <label>Цена (₽)</label>
           <input type="text" id="a-price" placeholder="10 900 000 ₽" />
         </div>
-        <button type="button" class="btn btn-full" onclick="adminAddCar()">+ Добавить в каталог</button>
+        <button type="button" id="btn-admin-add" class="btn btn-full" onclick="adminAddCar()">+ Добавить в базу</button>
       </div>
 
       <div class="form-card">
         <h3 class="form-title">📋 Управление наличием</h3>
-        <p class="form-desc">Удалите проданные автомобили из списка.</p>
+        <p class="form-desc">Удалите проданные автомобили из общей базы.</p>
         <div id="admin-cars-list"></div>
       </div>
     </div>
@@ -208,8 +211,7 @@
     </div>
   </div>
   <script>
-    const BOT_TOKEN = "9038088933:AAFJ-THb-Nf2YQz-VojBfUkigt0hilUgpbc";
-    const CHAT_ID = "-1005931449228";
+    const WEB_APP_URL = "https://google.com";
 
     try {
       if (window.Telegram && window.Telegram.WebApp) {
@@ -218,40 +220,25 @@
       }
     } catch (e) {}
 
-    const DEFAULT_CARS = [
-      {
-        id: 1,
-        brand: "BMW",
-        badge: "Проверен • В наличии",
-        title: "BMW 5 серии 530i xDrive",
-        specs: ["2021 г.", "50 000 км", "2.0 л / 249 л.с.", "Полный привод"],
-        price: "4 500 000 ₽"
-      },
-      {
-        id: 2,
-        brand: "BMW",
-        badge: "Топ состояние • M-пакет",
-        title: "BMW X5 30d xDrive",
-        specs: ["2022 г.", "30 000 км", "3.0 л дизель", "Без ДТП"],
-        price: "8 500 000 ₽"
-      },
-      {
-        id: 3,
-        brand: "Toyota",
-        badge: "1 владелец • Оригинал ПТС",
-        title: "Toyota Camry 2.5 Престиж",
-        specs: ["2022 г.", "20 000 км", "2.5 л / 200 л.с.", "Родной окрас"],
-        price: "3 500 000 ₽"
-      }
-    ];
-
-    let cars = JSON.parse(localStorage.getItem("autozao_cars_v1") || "null") || DEFAULT_CARS;
+    let cars = [];
     let currentFilter = "all";
+    let adminPass = "";
     let logoTaps = 0;
     let logoTimer = null;
 
-    function saveCars() {
-      localStorage.setItem("autozao_cars_v1", JSON.stringify(cars));
+    async function loadCars() {
+      try {
+        const res = await fetch(WEB_APP_URL + "?t=" + Date.now());
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.cars)) {
+          cars = data.cars;
+          renderFilters();
+          renderCars();
+          renderAdminList();
+        }
+      } catch (e) {
+        document.getElementById("cars-list").innerHTML = `<div class="form-card"><p class="form-desc" style="margin:0;">Не удалось загрузить каталог. Обновите страницу.</p></div>`;
+      }
     }
 
     function tapLogo() {
@@ -260,7 +247,13 @@
       logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
       if (logoTaps >= 5) {
         logoTaps = 0;
-        openAdmin();
+        const pass = prompt("Введите пароль администратора:");
+        if (pass === "7777") {
+          adminPass = pass;
+          openAdmin();
+        } else if (pass !== null) {
+          alert("Неверный пароль!");
+        }
       }
     }
 
@@ -315,7 +308,7 @@
             <button type="button" class="btn">Записаться</button>
           </div>
         `;
-        card.querySelector("button").onclick = () => bookCar(car.title, car.price);
+        card.querySelector("button").onclick = (e) => bookCar(car.title, car.price, e.target);
         list.appendChild(card);
       });
     }
@@ -333,44 +326,68 @@
             <div style="font-weight:700; font-size:14px;">${c.title}</div>
             <div style="font-size:12px; color:#6b7280;">${c.brand} • ${c.price}</div>
           </div>
-          <button type="button" class="btn btn-del" onclick="adminDeleteCar(${c.id})">Удалить</button>
+          <button type="button" class="btn btn-del" onclick="adminDeleteCar('${c.id}', this)">Удалить</button>
         </div>
       `).join("");
     }
-
-    function adminAddCar() {
+    async function adminAddCar() {
       const brand = document.getElementById("a-brand").value.trim() || "Авто";
       const title = document.getElementById("a-title").value.trim();
       const badge = document.getElementById("a-badge").value.trim() || "В наличии";
-      const specsRaw = document.getElementById("a-specs").value.trim();
+      const specs = document.getElementById("a-specs").value.trim() || "Проверен";
       const price = document.getElementById("a-price").value.trim();
+      const btn = document.getElementById("btn-admin-add");
 
       if (!title || !price) {
         alert("Укажите название модели и цену.");
         return;
       }
 
-      const specs = specsRaw ? specsRaw.split(",").map(s => s.trim()).filter(Boolean) : ["Проверен"];
-      cars.unshift({ id: Date.now(), brand, badge, title, specs, price });
-      saveCars();
-      renderFilters();
-      renderCars();
-      renderAdminList();
+      btn.disabled = true;
+      btn.textContent = "Сохранение в облако...";
 
-      document.getElementById("a-brand").value = "";
-      document.getElementById("a-title").value = "";
-      document.getElementById("a-badge").value = "";
-      document.getElementById("a-specs").value = "";
-      document.getElementById("a-price").value = "";
-      alert("Автомобиль добавлен в каталог!");
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "add", pass: adminPass, brand, badge, title, specs, price })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("a-brand").value = "";
+          document.getElementById("a-title").value = "";
+          document.getElementById("a-badge").value = "";
+          document.getElementById("a-specs").value = "";
+          document.getElementById("a-price").value = "";
+          await loadCars();
+          alert("Автомобиль добавлен и синхронизирован для всех!");
+        } else {
+          alert(data.error || "Ошибка доступа");
+        }
+      } catch (e) {
+        alert("Ошибка соединения с сервером.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Добавить в базу";
+      }
     }
 
-    function adminDeleteCar(id) {
-      cars = cars.filter(c => c.id !== id);
-      saveCars();
-      renderFilters();
-      renderCars();
-      renderAdminList();
+    async function adminDeleteCar(id, btn) {
+      btn.disabled = true;
+      btn.textContent = "...";
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "delete", pass: adminPass, id })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          await loadCars();
+        } else {
+          alert(data.error || "Ошибка удаления");
+        }
+      } catch (e) {
+        alert("Ошибка соединения.");
+      }
     }
 
     function switchTab(tabId, el) {
@@ -391,23 +408,44 @@
       return "";
     }
 
-    function sendToTelegram(text) {
-      const fullText = text + getClientInfo();
-      const url = `https://telegram.org{BOT_TOKEN}/sendMessage?chat_id=${encodeURIComponent(CHAT_ID)}&text=${encodeURIComponent(fullText)}&_=${Date.now()}`;
-      const beacon = new Image();
-      beacon.src = url;
+    async function sendOrder(text, btn) {
+      const oldText = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Отправка...";
+      }
 
-      document.getElementById("modal-summary").textContent = text;
-      document.getElementById("success-modal").classList.add("open");
+      const fullText = text + getClientInfo();
+
+      try {
+        const res = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "order", text: fullText })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("modal-summary").textContent = text;
+          document.getElementById("success-modal").classList.add("open");
+        } else {
+          alert("Ошибка Telegram: " + (data.description || "проверь права бота в группе"));
+        }
+      } catch (err) {
+        alert("Ошибка соединения при отправке заявки.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      }
     }
 
     function closeSuccessModal() {
       document.getElementById("success-modal").classList.remove("open");
     }
 
-    function bookCar(title, price) {
+    function bookCar(title, price, btn) {
       const msg = `🚘 ЗАПИСЬ НА ПРОСМОТР (Autozao)\nАвто: ${title}\nЦена: ${price}`;
-      sendToTelegram(msg);
+      sendOrder(msg, btn);
     }
 
     function sendBuyout() {
@@ -423,12 +461,12 @@
       }
 
       const msg = `🔥 СРОЧНЫЙ ВЫКУП (Autozao)\nАвто: ${car}\nПробег: ${mileage || "не указан"} км\nСостояние: ${cond}\nЖелаемая цена: ${price || "оценка менеджера"} ₽\nТелефон: ${phone}`;
-      sendToTelegram(msg);
-
-      document.getElementById("b-car").value = "";
-      document.getElementById("b-mileage").value = "";
-      document.getElementById("b-price").value = "";
-      document.getElementById("b-phone").value = "";
+      sendOrder(msg, document.getElementById("btn-buyout")).then(() => {
+        document.getElementById("b-car").value = "";
+        document.getElementById("b-mileage").value = "";
+        document.getElementById("b-price").value = "";
+        document.getElementById("b-phone").value = "";
+      });
     }
 
     function sendRequest() {
@@ -443,16 +481,15 @@
       }
 
       const msg = `🔎 ПОДБОР АВТО (Autozao)\nЗапрос: ${car}\nБюджет: ${budget || "не указан"} ₽\nПожелания: ${notes || "без доп. пожеланий"}\nКонтакт: ${contact}`;
-      sendToTelegram(msg);
-
-      document.getElementById("r-car").value = "";
-      document.getElementById("r-budget").value = "";
-      document.getElementById("r-notes").value = "";
-      document.getElementById("r-contact").value = "";
+      sendOrder(msg, document.getElementById("btn-request")).then(() => {
+        document.getElementById("r-car").value = "";
+        document.getElementById("r-budget").value = "";
+        document.getElementById("r-notes").value = "";
+        document.getElementById("r-contact").value = "";
+      });
     }
 
-    renderFilters();
-    renderCars();
+    loadCars();
   </script>
 </body>
 </html>
