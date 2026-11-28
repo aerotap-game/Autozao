@@ -76,19 +76,41 @@
     </div>
   </div>
   <script>
+      <script>
     var TG_USER = 'temaogg';
     var slash = String.fromCharCode(47);
-    var cars = JSON.parse(localStorage.getItem('az_final_cars')) || [
-      { id: 1, name: 'BMW 5 серии 530i xDrive', specs: '2021 г. • 2.0 Бензин • Автомат • 48 000 км', price: 3890000, tag: 'Хит продаж' },
-      { id: 2, name: 'Audi A6 45 TFSI Quattro', specs: '2022 г. • 2.0 Бензин • Робот • 35 000 км', price: 4250000, tag: 'В наличии' },
-      { id: 3, name: 'BMW X5 30d M-Sport', specs: '2020 г. • 3.0 Дизель • Автомат • 62 000 км', price: 6490000, tag: 'Проверен' },
-      { id: 4, name: 'Kia K5 GT-Line+', specs: '2021 г. • 2.5 Бензин • Автомат • 54 000 км', price: 2590000, tag: 'Выгодно' }
-    ];
+    var API_URL = 'https:' + slash + slash + 'script.google.com' + slash + 'macros' + slash + 's' + slash + 'AKfycbzTs1_FE5EpUSZ5p3XzMschhclDVthzMbw6nissKmaTuDQMa1kjVGaG6e0IxKZKLPDX' + slash + 'exec';
 
-    function saveAndDraw() {
-      localStorage.setItem('az_final_cars', JSON.stringify(cars));
-      drawCatalog();
-      drawAdminList();
+    var cars = [];
+
+    function loadCars() {
+      var grid = document.getElementById('grid');
+      grid.innerHTML = '<div style="color:#a1a1aa;padding:20px;">Загрузка актуального склада...</div>';
+
+      fetch(API_URL)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.ok && Array.isArray(data.cars)) {
+            cars = data.cars.map(function(c) {
+              var fullTitle = (c.brand && c.title.toLowerCase().indexOf(c.brand.toLowerCase()) === -1)
+                ? (c.brand + ' ' + c.title)
+                : c.title;
+              return {
+                id: c.id,
+                name: fullTitle,
+                specs: Array.isArray(c.specs) ? c.specs.join(' • ') : (c.specs || ''),
+                priceStr: c.price || 'По запросу',
+                priceNum: Number(String(c.price || '0').replace(/[^0-9]/g, '')),
+                tag: c.badge || 'В наличии'
+              };
+            });
+          }
+          drawCatalog();
+          drawAdminList();
+        })
+        .catch(function() {
+          grid.innerHTML = '<div style="color:#ef4444;padding:20px;">Ошибка загрузки базы. Обновите страницу.</div>';
+        });
     }
 
     function switchView(name) {
@@ -108,28 +130,22 @@
       cars.filter(function(c) {
         return c.name.toLowerCase().indexOf(q) !== -1 || c.specs.toLowerCase().indexOf(q) !== -1;
       }).forEach(function(c) {
-        var text = encodeURIComponent('Здравствуйте! Интересует ' + c.name + ' за ' + c.price.toLocaleString('ru-RU') + ' ₽ с сайта AUTOZAO.');
+        var text = encodeURIComponent('Здравствуйте! Интересует ' + c.name + ' за ' + c.priceStr + ' с сайта AUTOZAO.');
         var tgUrl = 'https:' + slash + slash + 't.me' + slash + TG_USER + '?text=' + text;
         var card = document.createElement('div');
         card.className = 'card';
-        card.innerHTML = '<div><span class="badge">' + c.tag + '</span><div class="name">' + c.name + '</div><div class="specs">' + c.specs + '</div></div><div><div class="price">' + c.price.toLocaleString('ru-RU') + ' ₽</div><a class="btn" href="' + tgUrl + '" target="_blank">Забронировать в Telegram</a></div>';
+        card.innerHTML = '<div><span class="badge">' + c.tag + '</span><div class="name">' + c.name + '</div><div class="specs">' + c.specs + '</div></div><div><div class="price">' + c.priceStr + '</div><a class="btn" href="' + tgUrl + '" target="_blank">Забронировать в Telegram</a></div>';
         grid.appendChild(card);
       });
     }
 
     function drawAdminList() {
       var box = document.getElementById('admList');
-      box.innerHTML = '';
-      cars.forEach(function(c, idx) {
+      box.innerHTML = '<div style="font-size:13px;color:#a1a1aa;margin-bottom:10px;">База подключена напрямую к Google Таблице. Чтобы изменить наличие для всех клиентов, отредактируйте строки в таблице.</div>';
+      cars.forEach(function(c) {
         var row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #27272a;';
-        row.innerHTML = '<div><b>' + c.name + '</b><div style="font-size:12px;color:#a1a1aa;">' + c.price.toLocaleString('ru-RU') + ' ₽</div></div>';
-        var del = document.createElement('button');
-        del.className = 'btn btn-del';
-        del.style.width = 'auto';
-        del.innerText = 'Удалить';
-        del.onclick = function() { cars.splice(idx, 1); saveAndDraw(); };
-        row.appendChild(del);
+        row.style.cssText = 'padding:10px 0;border-bottom:1px solid #27272a;';
+        row.innerHTML = '<b>' + c.name + '</b> — <span style="color:#facc15;">' + c.priceStr + '</span>';
         box.appendChild(row);
       });
     }
@@ -157,34 +173,49 @@
     function startQuiz() {
       qData = {};
       document.getElementById('chatLog').innerHTML = '';
-      addChat('👋 Привет! Я ИИ-помощник <b>AUTOZAO</b>. Подберу авто из наличия или оценю вашу машину. Что нужно?', false);
+      addChat('👋 Привет! Я ИИ-помощник <b>AUTOZAO</b>. Помогу купить авто из наличия или выкупить вашу машину в день обращения. Выберите задачу:', false);
       showChoices([
         { t: '🚘 Купить авто из наличия', fn: function() { askBudget('Покупка из наличия'); } },
-        { t: '💰 Срочный выкуп / Trade-in', fn: function() { askBudget('Срочный выкуп'); } },
-        { t: '🔍 Подбор авто под ключ', fn: function() { askBudget('Подбор под ключ'); } }
+        { t: '🔍 Подбор авто под ключ', fn: function() { askBudget('Подбор под ключ'); } },
+        { t: '💰 Срочный выкуп / Trade-in (Продать своё авто)', fn: function() { startBuyoutFlow(); } }
       ]);
     }
 
     function askBudget(goal) {
       qData.goal = goal;
       addChat(goal, true);
-      addChat('На какой бюджет рассчитываете?', false);
+      addChat('На какой бюджет покупки рассчитываете?', false);
       showChoices([
-        { t: 'До 3 000 000 ₽', fn: function() { finishQuiz('До 3 млн ₽', 3000000); } },
-        { t: '3 000 000 – 4 500 000 ₽', fn: function() { finishQuiz('3 – 4.5 млн ₽', 4500000); } },
-        { t: 'От 4 500 000 ₽ и выше', fn: function() { finishQuiz('От 4.5 млн ₽', 99000000); } }
+        { t: 'До 3 600 000 ₽', fn: function() { finishBuyQuiz('До 3.6 млн ₽', 3600000); } },
+        { t: '3 600 000 – 5 000 000 ₽', fn: function() { finishBuyQuiz('3.6 – 5 млн ₽', 5000000); } },
+        { t: 'От 5 000 000 ₽ и выше', fn: function() { finishBuyQuiz('От 5 млн ₽', 99000000); } }
       ]);
     }
 
-    function finishQuiz(label, maxP) {
+    function finishBuyQuiz(label, maxP) {
       qData.budget = label;
       addChat(label, true);
-      var car = cars.find(function(c) { return c.price <= maxP; }) || cars[0];
-      var msg = encodeURIComponent('Заявка с сайта AUTOZAO:\n• Цель: ' + qData.goal + '\n• Бюджет: ' + qData.budget + '\n• Вариант: ' + car.name + ' (' + car.price.toLocaleString('ru-RU') + ' ₽)');
+      var car = cars.find(function(c) { return c.priceNum > 0 && c.priceNum <= maxP; }) || cars;
+      if (!car) return;
+      var msg = encodeURIComponent('Заявка с сайта AUTOZAO:\n• Цель: ' + qData.goal + '\n• Бюджет: ' + qData.budget + '\n• Вариант: ' + car.name + ' (' + car.priceStr + ')');
       var tgUrl = 'https:' + slash + slash + 't.me' + slash + TG_USER + '?text=' + msg;
-      addChat('✅ Отлично! Под ваш запрос подходит: <b>' + car.name + '</b> за <b>' + car.price.toLocaleString('ru-RU') + ' ₽</b>.<br>Нажмите ниже, чтобы отправить заявку менеджеру:', false);
+      addChat('✅ Подобрал вариант из наличия: <b>' + car.name + '</b> за <b>' + car.priceStr + '</b>.<br>Отправьте заявку менеджеру для брони:', false);
+      document.getElementById('chatOpts').innerHTML = '<a class="btn" href="' + tgUrl + '" target="_blank">📲 Забронировать в Telegram</a>';
+    }
+
+    function startBuyoutFlow() {
+      addChat('💰 Срочный выкуп / Trade-in', true);
+      addChat('Напишите <b>марку, модель, год выпуска</b> вашего авто и <b>желаемую сумму</b>:', false);
       var box = document.getElementById('chatOpts');
-      box.innerHTML = '<a class="btn" href="' + tgUrl + '" target="_blank">📲 Отправить заявку в Telegram</a>';
+      box.innerHTML = '<input class="search" style="margin-bottom:8px;" id="clientCarInput" placeholder="Например: Kia Rio 2020, 1.6 АТ, хочу 1 450 000 ₽"><button class="btn" id="sendBuyoutBtn">Рассчитать выкуп в Telegram</button>';
+      document.getElementById('sendBuyoutBtn').onclick = function() {
+        var val = document.getElementById('clientCarInput').value.trim() || 'Не указано';
+        addChat(val, true);
+        var msg = encodeURIComponent('💰 ЗАЯВКА НА ВЫКУП / TRADE-IN (AUTOZAO):\n• Авто клиента: ' + val + '\n• Прошу сделать экспресс-оценку.');
+        var tgUrl = 'https:' + slash + slash + 't.me' + slash + TG_USER + '?text=' + msg;
+        addChat('✅ Данные приняты! Нажмите кнопку ниже, чтобы передать авто менеджеру в Telegram:', false);
+        box.innerHTML = '<a class="btn" href="' + tgUrl + '" target="_blank">📲 Отправить авто на оценку в Telegram</a>';
+      };
     }
 
     document.getElementById('tabCat').onclick = function() { switchView('cat'); };
@@ -192,19 +223,6 @@
     document.getElementById('tabAdm').onclick = function() { switchView('adm'); };
     document.getElementById('goBotBtn').onclick = function() { switchView('bot'); };
     document.getElementById('searchBox').oninput = drawCatalog;
-
-    document.getElementById('addCarBtn').onclick = function() {
-      var name = document.getElementById('inName').value.trim();
-      var specs = document.getElementById('inSpecs').value.trim() || 'Проверен • В наличии';
-      var price = Number(document.getElementById('inPrice').value);
-      if (!name || !price) return alert('Введите название и цену!');
-      cars.unshift({ id: Date.now(), name: name, specs: specs, price: price, tag: 'Новое' });
-      document.getElementById('inName').value = '';
-      document.getElementById('inSpecs').value = '';
-      document.getElementById('inPrice').value = '';
-      saveAndDraw();
-      switchView('cat');
-    };
 
     var clicks = 0;
     document.getElementById('logoBtn').onclick = function() {
@@ -218,7 +236,7 @@
       }
     };
 
-    saveAndDraw();
+    loadCars();
   </script>
 </body>
 </html>
