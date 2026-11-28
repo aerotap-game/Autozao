@@ -220,13 +220,19 @@
       }
     } catch (e) {}
 
-    let cars = [];
+        let cars = [
+      { id: 1, brand: "BMW", badge: "Проверен • В наличии", title: "BMW 5 серии 530i xDrive", specs: ["2021 г.", "50 000 км", "2.0 л / 249 л.с.", "Полный привод"], price: "4 500 000 ₽" },
+      { id: 2, brand: "BMW", badge: "Топ состояние • M-пакет", title: "BMW X5 30d xDrive", specs: ["2022 г.", "30 000 км", "3.0 л дизель", "Без ДТП"], price: "8 500 000 ₽" },
+      { id: 3, brand: "Toyota", badge: "1 владелец • Оригинал ПТС", title: "Toyota Camry 2.5 Престиж", specs: ["2022 г.", "20 000 км", "2.5 л / 200 л.с.", "Родной окрас"], price: "3 500 000 ₽" }
+    ];
     let currentFilter = "all";
     let adminPass = "";
     let logoTaps = 0;
     let logoTimer = null;
 
-        async function loadCars() {
+    async function loadCars() {
+      renderFilters();
+      renderCars();
       try {
         const data = await apiCall({ action: "list" });
         if (data.ok && Array.isArray(data.cars)) {
@@ -235,9 +241,7 @@
           renderCars();
           renderAdminList();
         }
-      } catch (e) {
-        document.getElementById("cars-list").innerHTML = `<div class="form-card"><p class="form-desc" style="margin:0;">Не удалось загрузить каталог. Обновите страницу.</p></div>`;
-      }
+      } catch (e) {}
     }
 
 
