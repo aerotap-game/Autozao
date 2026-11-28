@@ -26,7 +26,6 @@
     .specs { font-size: 13px; color: var(--sub); margin-bottom: 18px; line-height: 1.5; }
     .price { font-size: 22px; font-weight: 900; color: var(--y); margin-bottom: 14px; }
     .btn { display: block; width: 100%; background: var(--y); color: #000; text-align: center; text-decoration: none; border: none; padding: 13px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .btn-del { background: #ef4444; color: #fff; margin-top: 8px; padding: 9px; font-size: 12px; }
     .box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; max-width: 600px; margin: 0 auto; }
     .msg { background: #1d1d22; padding: 14px; border-radius: 12px; margin-bottom: 12px; font-size: 14px; border-left: 3px solid var(--y); }
     .msg.u { background: rgba(250,204,21,0.12); border-left: none; border-right: 3px solid var(--y); text-align: right; }
@@ -49,10 +48,10 @@
     <div class="tabs">
       <button class="tab active" id="tabCat">🚘 Каталог авто</button>
       <button class="tab" id="tabBot">💬 ИИ-консультант</button>
-      <button class="tab hide" id="tabAdm">🔐 Управление складом</button>
+      <button class="tab hide" id="tabAdm">🔐 База склада</button>
     </div>
     <div id="secCat">
-      <input class="search" id="searchBox" placeholder="🔍 Поиск по марке или модели (BMW, Audi, Kia)...">
+      <input class="search" id="searchBox" placeholder="🔍 Поиск по марке или модели (Geely, BMW, Toyota)...">
       <div class="grid" id="grid"></div>
     </div>
     <div id="secBot" class="hide">
@@ -62,31 +61,21 @@
       </div>
     </div>
     <div id="secAdm" class="hide">
-      <div class="box" style="margin-bottom:20px;">
-        <h3 style="color:var(--y);margin-bottom:14px;">+ Добавить авто в наличие</h3>
-        <input class="search" style="margin-bottom:10px;" id="inName" placeholder="Марка и модель (BMW X5 30d)">
-        <input class="search" style="margin-bottom:10px;" id="inSpecs" placeholder="Год, мотор, пробег (2021 г. • 3.0 Дизель • 45 000 км)">
-        <input class="search" style="margin-bottom:14px;" id="inPrice" type="number" placeholder="Цена в рублях (5500000)">
-        <button class="btn" id="addCarBtn">Опубликовать в каталог</button>
-      </div>
       <div class="box">
-        <h3 style="margin-bottom:12px;">Удалить проданные авто:</h3>
+        <h3 style="color:var(--y);margin-bottom:12px;">Синхронизация с Google Таблицей</h3>
         <div id="admList"></div>
       </div>
     </div>
   </div>
   <script>
-      <script>
     var TG_USER = 'temaogg';
     var slash = String.fromCharCode(47);
-    var API_URL = 'https:' + slash + slash + 'script.google.com' + slash + 'macros' + slash + 's' + slash + 'AKfycbzTs1_FE5EpUSZ5p3XzMschhclDVthzMbw6nissKmaTuDQMa1kjVGaG6e0IxKZKLPDX' + slash + 'exec';
-
+    var API_URL = 'https:' + slash + slash + '://google.com' + slash + 'macros' + slash + 's' + slash + 'AKfycbzTs1_FE5EpUSZ5p3XzMschhclDVthzMbw6nissKmaTuDQMa1kjVGaG6e0IxKZKLPDX' + slash + 'exec';
     var cars = [];
 
     function loadCars() {
       var grid = document.getElementById('grid');
       grid.innerHTML = '<div style="color:#a1a1aa;padding:20px;">Загрузка актуального склада...</div>';
-
       fetch(API_URL)
         .then(function(res) { return res.json(); })
         .then(function(data) {
