@@ -15,6 +15,7 @@
       --accent-dark: #eab308;
       --dark: #111827;
       --border: #e5e7eb;
+      --green: #16a34a;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
@@ -44,6 +45,7 @@
 
     .btn { background: var(--accent); color: var(--dark); border: none; border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; }
     .btn:active { transform: scale(0.98); background: var(--accent-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-full { width: 100%; padding: 14px; font-size: 15px; margin-top: 8px; }
 
     .form-card { background: var(--card); border-radius: 16px; padding: 16px; border: 1px solid var(--border); }
@@ -59,13 +61,13 @@
     .tab.active { color: var(--dark); }
     .tab-icon { font-size: 18px; }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
     .modal-bg.open { display: flex; }
-    .modal { background: #fff; border-radius: 18px; padding: 18px; width: 100%; max-width: 380px; }
-    .modal h4 { margin: 0 0 8px; font-size: 17px; }
-    .modal pre { background: var(--bg); padding: 10px; border-radius: 10px; font-size: 12px; white-space: pre-wrap; margin: 0 0 12px; font-family: inherit; }
-    .modal-actions { display: flex; gap: 8px; }
-    .btn-sec { background: var(--bg); color: var(--text); }
+    .modal { background: #fff; border-radius: 20px; padding: 22px 18px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+    .success-icon { width: 56px; height: 56px; border-radius: 50%; background: #dcfce7; color: var(--green); font-size: 28px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-weight: 900; }
+    .modal h4 { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+    .modal p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .modal pre { background: var(--bg); padding: 10px; border-radius: 12px; font-size: 12px; white-space: pre-wrap; margin: 0 0 14px; font-family: inherit; text-align: left; color: var(--text); }
   </style>
 </head>
 <body>
@@ -94,7 +96,7 @@
     <div id="tab-buyout" class="section">
       <div class="form-card">
         <h3 class="form-title">Оценка авто на выкуп</h3>
-        <p class="form-desc">Заполните данные за 30 секунд — менеджер сразу свяжется и назовёт сумму выкупа.</p>
+        <p class="form-desc">Заполните данные за 30 секунд — заявка мгновенно уйдёт менеджеру.</p>
         <div class="field">
           <label>Марка, модель и год выпуска</label>
           <input type="text" id="b-car" placeholder="Например: BMW 5 серии, 2021" />
@@ -119,7 +121,7 @@
           <label>Ваш телефон для связи</label>
           <input type="tel" id="b-phone" placeholder="+7 (999) 000-00-00" />
         </div>
-        <button type="button" class="btn btn-full" onclick="sendBuyout()">Отправить на оценку</button>
+        <button type="button" id="btn-buyout" class="btn btn-full" onclick="sendBuyout()">Отправить на оценку</button>
       </div>
     </div>
 
@@ -143,7 +145,7 @@
           <label>Ваш телефон или @username</label>
           <input type="text" id="r-contact" placeholder="+7 (999) 000-00-00" />
         </div>
-        <button type="button" class="btn btn-full" onclick="sendRequest()">Оставить заявку на подбор</button>
+        <button type="button" id="btn-request" class="btn btn-full" onclick="sendRequest()">Оставить заявку на подбор</button>
       </div>
     </div>
   </div>
@@ -162,21 +164,19 @@
     </div>
   </div>
 
-  <div id="order-modal" class="modal-bg">
+  <div id="success-modal" class="modal-bg">
     <div class="modal">
-      <h4>Заявка сформирована ✅</h4>
-      <pre id="modal-text"></pre>
-      <div class="modal-actions">
-        <button type="button" class="btn" style="flex:1" id="modal-send-btn">Отправить в ТГ</button>
-        <button type="button" class="btn btn-sec" onclick="copyOrderText()">Копировать</button>
-      </div>
-      <button type="button" class="btn btn-sec btn-full" style="margin-top:8px; padding:10px;" onclick="closeModal()">Закрыть</button>
+      <div class="success-icon">✓</div>
+      <h4>Заявка отправлена!</h4>
+      <p>Данные успешно переданы менеджеру Autozao. Мы свяжемся с вами в ближайшее время.</p>
+      <pre id="modal-summary"></pre>
+      <button type="button" class="btn btn-full" onclick="closeSuccessModal()">Отлично</button>
     </div>
   </div>
 
   <script>
-    const MANAGER_USERNAME = "temaogg";
-    let currentOrderText = "";
+    const BOT_TOKEN = "9038088933:AAFJ-THb-Nf2YQz-VojBfUkigt0hilUgpbc";
+    const CHAT_ID = "-1005931449228";
 
     try {
       if (window.Telegram && window.Telegram.WebApp) {
@@ -227,7 +227,7 @@
             <button type="button" class="btn">Записаться</button>
           </div>
         `;
-        card.querySelector("button").onclick = () => bookCar(car.title, car.price);
+        card.querySelector("button").onclick = (e) => bookCar(car.title, car.price, e.target);
         list.appendChild(card);
       });
     }
@@ -245,30 +245,59 @@
       el.classList.add("active");
     }
 
-    function showOrderModal(text) {
-      currentOrderText = text;
-      document.getElementById("modal-text").textContent = text;
-      document.getElementById("order-modal").classList.add("open");
-      const url = `https://t.me{MANAGER_USERNAME}?text=${encodeURIComponent(text)}`;
-      document.getElementById("modal-send-btn").onclick = function() {
-        window.location.href = url;
-      };
+    function getClientInfo() {
+      try {
+        const user = window.Telegram.WebApp.initDataUnsafe.user;
+        if (user) {
+          const uname = user.username ? `@${user.username}` : "без username";
+          return `\n👤 Клиент ТГ: ${user.first_name || ""} (${uname}, ID: ${user.id})`;
+        }
+      } catch (e) {}
+      return "";
     }
 
-    function closeModal() {
-      document.getElementById("order-modal").classList.remove("open");
-    }
+    async function sendToTelegram(text, btn) {
+      const oldText = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Отправка...";
+      }
 
-    function copyOrderText() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(currentOrderText);
-        alert("Текст заявки скопирован!");
+      const fullText = text + getClientInfo();
+
+      try {
+        const res = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: fullText
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById("modal-summary").textContent = text;
+          document.getElementById("success-modal").classList.add("open");
+        } else {
+          alert("Ошибка Telegram: " + (data.description || "проверь ID группы и права админа у бота"));
+        }
+      } catch (err) {
+        alert("Ошибка сети при отправке заявки.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
       }
     }
 
-    function bookCar(title, price) {
-      const msg = `Здравствуйте! Интересует автомобиль из каталога Autozao:\n🚗 ${title}\n💰 Цена: ${price}\nХочу записаться на просмотр.`;
-      showOrderModal(msg);
+    function closeSuccessModal() {
+      document.getElementById("success-modal").classList.remove("open");
+    }
+
+    function bookCar(title, price, btn) {
+      const msg = `🚘 ЗАПИСЬ НА ПРОСМОТР (Autozao)\nАвто: ${title}\nЦена: ${price}`;
+      sendToTelegram(msg, btn);
     }
 
     function sendBuyout() {
@@ -279,12 +308,17 @@
       const phone = document.getElementById("b-phone").value.trim();
 
       if (!car || !phone) {
-        alert("Пожалуйста, укажите модель авто и телефон для связи.");
+        alert("Укажите марку/модель авто и телефон для связи.");
         return;
       }
 
-      const msg = `🔥 Заявка на СРОЧНЫЙ ВЫКУП (Autozao):\n🚗 Авто: ${car}\n🛣 Пробег: ${mileage || "не указан"} км\n📋 Состояние: ${cond}\n💰 Желаемая цена: ${price || "оценка менеджера"} ₽\n📞 Контакт: ${phone}`;
-      showOrderModal(msg);
+      const msg = `🔥 СРОЧНЫЙ ВЫКУП (Autozao)\nАвто: ${car}\nПробег: ${mileage || "не указан"} км\nСостояние: ${cond}\nЖелаемая цена: ${price || "оценка менеджера"} ₽\nТелефон: ${phone}`;
+      sendToTelegram(msg, document.getElementById("btn-buyout")).then(() => {
+        document.getElementById("b-car").value = "";
+        document.getElementById("b-mileage").value = "";
+        document.getElementById("b-price").value = "";
+        document.getElementById("b-phone").value = "";
+      });
     }
 
     function sendRequest() {
@@ -294,12 +328,17 @@
       const contact = document.getElementById("r-contact").value.trim();
 
       if (!car || !contact) {
-        alert("Пожалуйста, укажите желаемый автомобиль и контакт для связи.");
+        alert("Укажите желаемый автомобиль и контакт для связи.");
         return;
       }
 
-      const msg = `🔎 Заявка на ПОДБОР АВТО (Autozao):\n🚗 Запрос: ${car}\n💰 Бюджет: ${budget || "не указан"} ₽\n📝 Пожелания: ${notes || "без доп. пожеланий"}\n📞 Контакт: ${contact}`;
-      showOrderModal(msg);
+      const msg = `🔎 ПОДБОР АВТО (Autozao)\nЗапрос: ${car}\nБюджет: ${budget || "не указан"} ₽\nПожелания: ${notes || "без доп. пожеланий"}\nКонтакт: ${contact}`;
+      sendToTelegram(msg, document.getElementById("btn-request")).then(() => {
+        document.getElementById("r-car").value = "";
+        document.getElementById("r-budget").value = "";
+        document.getElementById("r-notes").value = "";
+        document.getElementById("r-contact").value = "";
+      });
     }
 
     document.addEventListener("DOMContentLoaded", () => renderCars("all"));
